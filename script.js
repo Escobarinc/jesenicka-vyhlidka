@@ -142,15 +142,6 @@
   });
 
   // Soukromí a cookies. Žádná analytika není aktivní.
-  const policy = qs('#policy-dialog');
-  qsa('[data-open-policy]').forEach(button => button.addEventListener('click', event => {
-    event.preventDefault();
-    policy.showModal();
-  }));
-  qs('#cookie-settings').addEventListener('click', () => policy.showModal());
-  qs('.dialog-close').addEventListener('click', () => policy.close());
-  qs('.dialog-confirm').addEventListener('click', () => policy.close());
-  policy.addEventListener('click', e => { if (e.target === policy) policy.close(); });
 
   // Ověření všech polí. Odeslání jen na skutečně nastavenou adresu.
   const form = qs('#lead-form');
