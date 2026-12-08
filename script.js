@@ -188,11 +188,14 @@
       submit.disabled = true;
       const calc = qs('#investment-amount');
       try {
+        const eventId = typeof window.jvNewEventId === 'function' ? window.jvNewEventId() : '';
         await window.JV_CRM.sendLead({
+          meta_event_id: eventId,
           name: payload.name, email: payload.email, phone: payload.phone, consent: true,
           formular: 'Jesenická Vyhlídka – nezávazná poptávka',
           message: `Zvažovaná částka: ${payload.budget}` + (calc ? `; v kalkulačce: ${calc.value} Kč` : ''),
         });
+        if (typeof window.jvMetaLead === 'function') window.jvMetaLead(eventId);
         showFeedback('Děkujeme, vaše nezávazná poptávka byla odeslána. Brzy se vám ozveme.');
         form.reset();
       } catch (err) {

@@ -3,7 +3,7 @@
    Odmítnutí nijak neomezuje odeslání poptávky. */
 (() => {
   'use strict';
-  const KEY = 'jv-cookies', VERZE = '2026-11-30', PLATNOST = 365 * 864e5;
+  const KEY = 'jv-cookies', VERZE = '2026-12-08', PLATNOST = 365 * 864e5;
   // Jen skutečně nasazené technologie: název, poskytovatel, účel, doba platnosti.
   const INVENTAR = {
     nezbytne: [
@@ -14,7 +14,9 @@
       ['clx_v', 'CLARIX CRM (zpracovatel pro ARKEMAX INVEST a.s.)', 'Rozpoznání opakované návštěvy pro statistiku návštěvnosti.', 'do smazání nebo odvolání souhlasu (lokální úložiště)'],
       ['clx_ft', 'CLARIX CRM (zpracovatel pro ARKEMAX INVEST a.s.)', 'Zdroj návštěvy a vstupní stránka (např. kampaň), měření zobrazení, kliknutí a posunu stránky.', 'do zavření prohlížeče (úložiště relace)'],
     ],
-    marketingove: [],
+    marketingove: [
+      ['_fbp', 'Meta Pixel (Meta Platforms Ireland Ltd.)', 'Měření účinnosti reklam: rozpoznání prohlížeče a vyhodnocení, zda návštěva z reklamy vedla k odeslání poptávky.', '90 dní (cookie)'],
+    ],
   };
   const read = () => {
     try {
@@ -25,11 +27,13 @@
   };
   const wipe = () => {
     try { localStorage.removeItem('clx_v'); sessionStorage.removeItem('clx_ft'); } catch (e) { /* nic */ }
+    ['_fbp', '_fbc'].forEach((n) => { document.cookie = `${n}=; Max-Age=0; path=/`; document.cookie = `${n}=; Max-Age=0; path=/; domain=.${location.hostname.replace(/^www\./, '')}`; });
   };
   const apply = (c, prev) => {
     window.jvConsent = c;
-    if (prev && prev.analyticke && !(c && c.analyticke)) { wipe(); location.reload(); return; }
+    if ((prev && prev.analyticke && !(c && c.analyticke)) || (prev && prev.marketingove && !(c && c.marketingove))) { wipe(); location.reload(); return; }
     if (c && c.analyticke && typeof window.loadCrmTracking === 'function') window.loadCrmTracking();
+    if (c && c.marketingove && typeof window.loadMetaPixel === 'function') window.loadMetaPixel();
     document.dispatchEvent(new CustomEvent('jv:consent', { detail: c }));
   };
   const save = (a, m) => {
@@ -50,8 +54,8 @@
   bar.className = 'ck-bar'; bar.hidden = true;
   bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-labelledby', 'ck-title');
   bar.innerHTML = `<div class="ck-inner">
-    <div class="ck-l1"><p><strong id="ck-title">Nastavení soukromí.</strong> Používáme nezbytné technologie a s vaším souhlasem i měření návštěvnosti. Více v <a href="zasady-cookies.html">Zásadách cookies</a> a <a href="zasady-ochrany-osobnich-udaju.html">Zásadách ochrany osobních údajů</a>.</p></div>
-    <div class="ck-l2" hidden><div class="ck-grid">${cat('nezbytne', 'Nezbytné', 'Fungování webu a uložení vaší volby. Bez souhlasu, jen v nezbytném rozsahu.')}${cat('analyticke', 'Analytické', 'Měření návštěvnosti a používání stránek. Pouze se souhlasem.')}${cat('marketingove', 'Marketingové', 'Měření účinnosti reklam. Zatím nepoužíváme.')}</div><p class="ck-docs">Podrobnosti v ${LINKS}.</p></div>
+    <div class="ck-l1"><p><strong id="ck-title">Nastavení soukromí.</strong> Používáme nezbytné technologie a s vaším souhlasem i měření návštěvnosti a účinnosti reklam. Více v <a href="zasady-cookies.html">Zásadách cookies</a> a <a href="zasady-ochrany-osobnich-udaju.html">Zásadách ochrany osobních údajů</a>.</p></div>
+    <div class="ck-l2" hidden><div class="ck-grid">${cat('nezbytne', 'Nezbytné', 'Fungování webu a uložení vaší volby. Bez souhlasu, jen v nezbytném rozsahu.')}${cat('analyticke', 'Analytické', 'Měření návštěvnosti a používání stránek. Pouze se souhlasem.')}${cat('marketingove', 'Marketingové', 'Měření účinnosti reklam (Meta Pixel). Pouze se souhlasem.')}</div><p class="ck-docs">Podrobnosti v ${LINKS}.</p></div>
     <div class="ck-actions"><button type="button" class="ck-btn ck-btn--ghost" data-ck-act="settings">Nastavení</button><button type="button" class="ck-btn ck-btn--ghost" data-ck-act="save" hidden>Uložit volbu</button><button type="button" class="ck-btn" data-ck-act="none">Odmítnout vše</button><button type="button" class="ck-btn" data-ck-act="all">Přijmout vše</button></div>
     <button type="button" class="ck-handle" aria-label="Skrýt nastavení soukromí" hidden></button></div>`;
   const tab = document.createElement('button');
