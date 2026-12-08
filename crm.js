@@ -13,7 +13,24 @@
     document.head.appendChild(t);
   };
   // Odeslání poptávky: přes měřicí kód (spáruje návštěvu s leadem), a když se nenačetl, přímo.
-  async function sendLead(data) {
+  // Souhlas a Meta cookies k leadu (pro Conversions API v CRM). fbp, fbc a meta_event_id jen se souhlasem Marketingové.
+  const cookie = (n) => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+  function withConsent(input) {
+    const data = { ...input };
+    const ok = !!(window.jvConsent && window.jvConsent.marketingove);
+    data.souhlas_marketing = ok;
+    if (ok) {
+      const fbp = cookie('_fbp'), fbc = cookie('_fbc');
+      if (fbp) data.fbp = fbp;
+      if (fbc) data.fbc = fbc;
+      if (!data.meta_event_id) delete data.meta_event_id;
+    } else {
+      delete data.meta_event_id; delete data.fbp; delete data.fbc;
+    }
+    return data;
+  }
+  async function sendLead(input) {
+    const data = withConsent(input);
     if (window.clarixTrack?.lead) {
       const r = await window.clarixTrack.lead(data);
       if (r && r.error) throw new Error(r.error);
