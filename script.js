@@ -196,7 +196,7 @@
           message: `Zvažovaná částka: ${payload.budget}` + (calc ? `; v kalkulačce: ${calc.value} Kč` : ''),
         });
         if (typeof window.jvMetaLead === 'function') window.jvMetaLead(eventId);
-        showFeedback('Děkujeme, vaše nezávazná poptávka byla odeslána. Brzy se vám ozveme.');
+        showFeedback('Děkujeme, máme vaši poptávku. Odeslání vás k ničemu nezavazuje.');
         form.reset();
       } catch (err) {
         showFeedback('Poptávku se nepodařilo odeslat. Zkuste to prosím znovu za chvíli.', true);
